@@ -90,6 +90,11 @@ win32ole
 if(VCPKG_TARGET_ARCHITECTURE MATCHES "^(x86|x64)$" AND NOT "krglhwebp" IN_LIST TVP_PLUGINS)
     list(APPEND TVP_PLUGINS krglhwebp)
 endif()
+
+# 音量設定ダイアログ (Win32 版の x86 / x64 のみ)。
+if(VCPKG_TARGET_ARCHITECTURE MATCHES "^(x86|x64)$" AND NOT "ktsndopt" IN_LIST TVP_PLUGINS)
+    list(APPEND TVP_PLUGINS ktsndopt)
+endif()
 endif()
 
 # OpenGL ES 描画系プラグイン。GLES(ANGLE/glad)で描画し、描画先の GL コンテキストは
@@ -208,6 +213,16 @@ include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/CommonExternals.cmake)
 # KRKRZ 本体
 option(KRKRZ_BUILD_TESTS "build SIMD parity tests" OFF)
 add_subdirectory(src/core ${CMAKE_CURRENT_BINARY_DIR}/core)
+
+# 本体ターゲットだけをビルドした場合も、実行ファイルから直接読み込める場所に配置する。
+if(TARGET ktsndopt)
+    get_directory_property(_krkrz_exe DIRECTORY src/core DEFINITION EXENAME)
+    get_directory_property(_krkrz_plugins DIRECTORY src/core DEFINITION KRKRZ_PLUGIN_INSTALL_DIR)
+    add_dependencies(${_krkrz_exe} ktsndopt)
+    set_target_properties(ktsndopt PROPERTIES
+        RUNTIME_OUTPUT_DIRECTORY "$<TARGET_FILE_DIR:${_krkrz_exe}>/${_krkrz_plugins}")
+endif()
+
 include(cmake/SubmoduleFixes.cmake)
 
 # 標準ツール (src/tools/krkrz_tools)。別ビルドで作り、install で tools/ へ (cmake/KrkrzTools.cmake)

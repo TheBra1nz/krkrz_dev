@@ -148,6 +148,7 @@ These depend on the Win32 API, so they are currently available only in the WINVE
 | **gamepad** | Adds the [Pad](../reference/Pad.md) class, which handles gamepads directly. |
 | **httprequest** | Adds the [HttpRequest](../reference/HttpRequest.md) class, which performs HTTP communication. |
 | **krglhwebp** | Reads and saves WebP images. The `x86-windows-win` and `x64-windows-win` presets install `krglhwebp.dll` in `plugin` and `plugin64`, respectively. Call `Plugins.link("krglhwebp.dll");` before using WebP images. |
+| **[ktsndopt](https://github.com/TheBra1nz/ktsndopt)** | Opens a native volume and ducking dialog for five sound channels. Load it with `Plugins.link("ktsndopt.dll");`. The `x86-windows-win` and `x64-windows-win` presets install it in `plugin` and `plugin64`, respectively. |
 | **layerExDraw** | Adds the [GdiPlus](../reference/GdiPlus.md) classes, which draw shapes and text with GDI+. |
 | **memfile** | Adds in-memory virtual files ( mem:// ) to [Storages](../reference/Storages.md). |
 | **menu** | Adds the [MenuItem](../reference/MenuItem.md) class, which builds window menus. |
