@@ -147,6 +147,7 @@ These depend on the Win32 API, so they are currently available only in the WINVE
 | **fstat** | Adds getting file sizes, modification times, etc. to [Storages](../reference/Storages.md). Basic file operations ( `fstat` / `getTime` / `copyFile` / `dirlist`, etc. ) are also in the engine and available in every build. Loading this plugin replaces `fstat` / `getTime` / `currentPath` / `dirlistEx` with versions that also return creation / access times and attributes, and adds Win32-specific operations such as setting attributes. |
 | **gamepad** | Adds the [Pad](../reference/Pad.md) class, which handles gamepads directly. |
 | **httprequest** | Adds the [HttpRequest](../reference/HttpRequest.md) class, which performs HTTP communication. |
+| **krglhwebp** | Reads and saves WebP images. The `x86-windows-win` and `x64-windows-win` presets install `krglhwebp.dll` in `plugin` and `plugin64`, respectively. Call `Plugins.link("krglhwebp.dll");` before using WebP images. |
 | **layerExDraw** | Adds the [GdiPlus](../reference/GdiPlus.md) classes, which draw shapes and text with GDI+. |
 | **memfile** | Adds in-memory virtual files ( mem:// ) to [Storages](../reference/Storages.md). |
 | **menu** | Adds the [MenuItem](../reference/MenuItem.md) class, which builds window menus. |

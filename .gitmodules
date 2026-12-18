@@ -55,6 +55,9 @@
 [submodule "src/plugins/layerExBTOA"]
 	path = src/plugins/layerExBTOA
 	url = https://github.com/wamsoft/layerExBTOA.git
+[submodule "src/plugins/krglhwebp"]
+	path = src/plugins/krglhwebp
+	url = https://github.com/TheBra1nz/krglhwebp.git
 [submodule "src/plugins/layerExDraw"]
 	path = src/plugins/layerExDraw
 	url = https://github.com/wamsoft/layerExDraw.git
