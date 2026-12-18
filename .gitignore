@@ -10,8 +10,8 @@ __pycache__
 .deckstage/
 bin-release/
 bin-debug/
-build_debug.cmd
-build_release.cmd
+build_debug*.cmd
+build_release*.cmd
 build_icon.cmd
 cmake_commands.txt
 rokan_MAINICON.ico
