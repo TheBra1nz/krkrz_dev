@@ -146,6 +146,7 @@ Win32 API に依存しているため、現時点では WINVER ビルドでの�
 | **gamepad** | ゲームパッドを直接扱う [Pad](../reference/Pad.md) クラスを追加します。 |
 | **httprequest** | HTTP 通信を行う [HttpRequest](../reference/HttpRequest.md) クラスを追加します。 |
 | **krglhwebp** | WebP 画像の読み込みと保存に対応します。`krglhwebp.dll` は `x86-windows-win` では `plugin`、`x64-windows-win` では `plugin64` にインストールされます。WebP 画像を扱う前に `Plugins.link("krglhwebp.dll");` を呼び出してください。 |
+| **[ktsndopt](https://github.com/TheBra1nz/ktsndopt)** | 5 系統の音量と、ボイス再生中の音量を設定するダイアログを提供します。`Plugins.link("ktsndopt.dll");` で読み込みます。`x86-windows-win` では `plugin`、`x64-windows-win` では `plugin64` にインストールされます。 |
 | **layerExDraw** | GDI+ による図形/テキスト描画を行う [GdiPlus](../reference/GdiPlus.md) クラス群を追加します。 |
 | **memfile** | メモリ上の仮想ファイル ( mem:// ) を [Storages](../reference/Storages.md) に追加します。 |
 | **menu** | ウィンドウメニューを構築する [MenuItem](../reference/MenuItem.md) クラスを追加します。 |
