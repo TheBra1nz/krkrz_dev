@@ -1,0 +1,31 @@
+diff --git a/win32/base/PluginImpl.cpp b/win32/base/PluginImpl.cpp
+index 85c997a..51bd845 100644
+--- a/win32/base/PluginImpl.cpp
++++ b/win32/base/PluginImpl.cpp
+@@ -342,7 +342,24 @@ tTVPPlugin::tTVPPlugin(const ttstr & name, ITSSStorageProvider *storageprovider)
+     Holder = new tTVPPluginHolder(name);
+-	Instance = LoadLibrary((const wchar_t*)Holder->GetLocalName().AsStdString().c_str());
++	// Keep the resolved path alive and read the loader error before cleanup.
++	const auto localPath = Holder->GetLocalName().AsStdString();
++	Instance = ::LoadLibraryW(localPath.c_str());
+     if(!Instance)
+     {
++		const DWORD error = ::GetLastError();
+         delete Holder;
+-		TVPThrowExceptionMessage(TVPCannotLoadPlugin, name);
++		Holder = nullptr;
++		ttstr detail = name + TJS_W(" [") + ttstr((tjs_int)(sizeof(void*) * 8))
++			+ TJS_W("-bit process, Win32 ") + ttstr((tjs_int)error) + TJS_W("]");
++		if(localPath.empty())
++			detail += ttstr(TJS_W("\nNo file selected. Plugin directory = "))
++				+ ttstr(Application->PluginPath().c_str());
++		else
++			detail += ttstr(TJS_W("\nSelected file = ")) + ttstr(localPath.c_str());
++		wchar_t message[1024] = {};
++		DWORD n = ::FormatMessageW(FORMAT_MESSAGE_FROM_SYSTEM | FORMAT_MESSAGE_IGNORE_INSERTS,
++			nullptr, error, 0, message, 1024, nullptr);
++		while(n && (message[n - 1] == L'\r' || message[n - 1] == L'\n')) --n;
++		message[n] = 0;
++		if(n) detail += ttstr(TJS_W("\n")) + ttstr(message);
++		TVPThrowExceptionMessage(TVPCannotLoadPlugin, detail);
+     }

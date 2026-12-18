@@ -54,13 +54,15 @@ if(TARGET movieplayer)
 endif()
 
 if(KRKRZ_VARIANT STREQUAL "WIN")
-    if(CMAKE_SIZEOF_VOID_P EQUAL 8)
-        set(krkrz_video_target krkrz64)
-    else()
-        set(krkrz_video_target krkrz)
-    endif()
-    krkrz_patch_submodule_sources(${krkrz_video_target} win32-video-state
+    get_directory_property(krkrz_win_target DIRECTORY src/core DEFINITION EXENAME)
+    krkrz_patch_submodule_sources(${krkrz_win_target} win32-video-state
         win32/visual/VideoOvlImpl.cpp)
+    krkrz_patch_submodule_sources(${krkrz_win_target} win32-plugin-errors
+        win32/base/PluginImpl.cpp)
+    if(TARGET icline)
+        krkrz_patch_submodule_sources(${krkrz_win_target} win32-repl-console
+            common/utils/REPL.cpp)
+    endif()
 endif()
 
 if(TARGET menu)

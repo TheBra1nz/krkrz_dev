@@ -1,0 +1,92 @@
+diff --git a/common/utils/REPL.cpp b/common/utils/REPL.cpp
+--- a/common/utils/REPL.cpp
++++ b/common/utils/REPL.cpp
+@@ -166,34 +166,50 @@
+ //---------------------------------------------------------------------------
+-// ログ sink: LogImpl 側から整形済み UTF-8 行を受け取り、
+-// icline の bbcode でレベル別に色付けしてプロンプト上に差し込む。
+-//---------------------------------------------------------------------------
+-// icline (bbcode) はスレッドセーフでない。bbcode_t の vout バッファが
+-// 単一インスタンスで mutex 保護も無いため、複数スレッドから ic_printf を
+-// 並行で呼ぶと assert 失敗 (Debug ビルド) または出力破損 (Release) を起こす。
+-// 例: cache 操作 DEBUG ログ (file cache thread / image load thread) と main
+-// 側の dump 系ログが同時に sink に来る。本 mutex でシリアライズする。
+-static std::mutex g_repl_log_sink_mu;
+-
+-static bool TVPReplLogSink(TVPLogLevel level, const char *utf8_line)
+-{
+-	const char *style = nullptr;
+-	switch (level) {
+-		case TVPLOG_LEVEL_VERBOSE:  style = "gray";          break;
+-		case TVPLOG_LEVEL_DEBUG:    style = "cyan";          break;
+-		case TVPLOG_LEVEL_INFO:     style = nullptr;         break;
+-		case TVPLOG_LEVEL_WARNING:  style = "yellow";        break;
+-		case TVPLOG_LEVEL_ERROR:    style = "red";           break;
+-		case TVPLOG_LEVEL_CRITICAL: style = "b red";         break;
+-		default:                    style = nullptr;         break;
+-	}
+-	std::string escaped = BBEscape(utf8_line);
+-	std::lock_guard<std::mutex> lk(g_repl_log_sink_mu);
+-	if (style) {
+-		ic_printf("[%s]%s[/]\n", style, escaped.c_str());
+-	} else {
+-		ic_println(escaped.c_str());
+-	}
+-	return true;
+-}
+-
++// Log callbacks run on engine threads, including while the REPL thread is
++// printing its welcome message or editing a line. Only the REPL thread can
++// use icline's shared formatter. Never lock around blocking ic_readline().
++static std::mutex g_repl_log_sink_mu;
++
++#ifndef ENABLE_VIRTUAL_TERMINAL_PROCESSING
++#define ENABLE_VIRTUAL_TERMINAL_PROCESSING 0x0004
++#endif
++
++static bool TVPReplLogSink(TVPLogLevel level, const char *utf8_line)
++{
++	std::lock_guard<std::mutex> lk(g_repl_log_sink_mu);
++	HANDLE out = ::GetStdHandle(STD_OUTPUT_HANDLE);
++	if (!out || out == INVALID_HANDLE_VALUE) return false;
++
++	DWORD mode = 0;
++	const bool console = ::GetConsoleMode(out, &mode) != FALSE;
++	std::string line;
++	if (console && (mode & ENABLE_VIRTUAL_TERMINAL_PROCESSING)) {
++		switch (level) {
++			case TVPLOG_LEVEL_VERBOSE:  line = "\x1b[90m";   break;
++			case TVPLOG_LEVEL_DEBUG:    line = "\x1b[36m";   break;
++			case TVPLOG_LEVEL_WARNING:  line = "\x1b[33m";   break;
++			case TVPLOG_LEVEL_ERROR:    line = "\x1b[31m";   break;
++			case TVPLOG_LEVEL_CRITICAL: line = "\x1b[1;31m"; break;
++			default: break;
++		}
++	}
++	const bool colored = !line.empty();
++	line += utf8_line;
++	if (colored) line += "\x1b[0m";
++	line += console ? "\r\n" : "\n";
++
++	// Write a complete record, preserving UTF-8 when stdout is redirected.
++	tjs_string wide;
++	if (console && !TVPUtf8ToUtf16(wide, line)) return false;
++	const DWORD length = static_cast<DWORD>(console ? wide.size() : line.size());
++	for (DWORD offset = 0; offset < length; ) {
++		DWORD written = 0;
++		BOOL ok = console
++			? ::WriteConsoleW(out, wide.data() + offset, length - offset, &written, nullptr)
++			: ::WriteFile(out, line.data() + offset, length - offset, &written, nullptr);
++		if (!ok || !written) break;
++		offset += written;
++	}
++	return true;
++}
++
+ //---------------------------------------------------------------------------
+@@ -728,5 +744,2 @@
+     // さらに COLORTERM を立てて isocline に高カラーパレット=VT 経路を使わせる。
+-#ifndef ENABLE_VIRTUAL_TERMINAL_PROCESSING
+-#define ENABLE_VIRTUAL_TERMINAL_PROCESSING 0x0004
+-#endif
+     HANDLE hOut = ::GetStdHandle(STD_OUTPUT_HANDLE);
