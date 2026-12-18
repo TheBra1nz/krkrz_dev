@@ -85,6 +85,11 @@ messenger
 windowExProgress
 win32ole
 )
+
+# WIN 版の IStream を使う WebP プラグイン (x86 / x64 のみ)。
+if(VCPKG_TARGET_ARCHITECTURE MATCHES "^(x86|x64)$" AND NOT "krglhwebp" IN_LIST TVP_PLUGINS)
+    list(APPEND TVP_PLUGINS krglhwebp)
+endif()
 endif()
 
 # OpenGL ES 描画系プラグイン。GLES(ANGLE/glad)で描画し、描画先の GL コンテキストは

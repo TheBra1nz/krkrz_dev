@@ -145,6 +145,7 @@ Win32 API に依存しているため、現時点では WINVER ビルドでの�
 | **fstat** | ファイルサイズや更新日時の取得などを [Storages](../reference/Storages.md) に追加します。基本的なファイル操作 ( `fstat` / `getTime` / `copyFile` / `dirlist` 等 ) は本体にもあり、どのビルドでも使えます。本プラグインを読み込むと `fstat` / `getTime` / `currentPath` / `dirlistEx` は作成・アクセス日時や属性まで返す版に置き換わり、属性の設定などの Win32 固有の操作が加わります。 |
 | **gamepad** | ゲームパッドを直接扱う [Pad](../reference/Pad.md) クラスを追加します。 |
 | **httprequest** | HTTP 通信を行う [HttpRequest](../reference/HttpRequest.md) クラスを追加します。 |
+| **krglhwebp** | WebP 画像の読み込みと保存に対応します。`krglhwebp.dll` は `x86-windows-win` では `plugin`、`x64-windows-win` では `plugin64` にインストールされます。WebP 画像を扱う前に `Plugins.link("krglhwebp.dll");` を呼び出してください。 |
 | **layerExDraw** | GDI+ による図形/テキスト描画を行う [GdiPlus](../reference/GdiPlus.md) クラス群を追加します。 |
 | **memfile** | メモリ上の仮想ファイル ( mem:// ) を [Storages](../reference/Storages.md) に追加します。 |
 | **menu** | ウィンドウメニューを構築する [MenuItem](../reference/MenuItem.md) クラスを追加します。 |
