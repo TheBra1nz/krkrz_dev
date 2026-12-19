@@ -1,0 +1,35 @@
+name: Update engine submodule
+on:
+  schedule:
+    - cron: '17 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: master
+          submodules: false
+      - name: Track TheBra1nz/krkrz master
+        shell: bash
+        run: |
+          set -euo pipefail
+          url=https://github.com/TheBra1nz/krkrz.git
+          test "$(git config -f .gitmodules --get submodule.src/core.url)" = "$url"
+          latest=$(git ls-remote --exit-code "$url" refs/heads/master | cut -f1)
+          [[ "$latest" =~ ^[0-9a-f]{40}$ ]]
+          if [[ "$(git rev-parse HEAD:src/core)" == "$latest" ]]; then
+            echo "Engine already current"
+            exit 0
+          fi
+          git update-index --cacheinfo "160000,$latest,src/core"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "Update src/core to $latest"
+          git push origin HEAD:master
